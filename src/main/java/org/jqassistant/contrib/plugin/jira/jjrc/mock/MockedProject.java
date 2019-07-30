@@ -1,8 +1,13 @@
 package org.jqassistant.contrib.plugin.jira.jjrc.mock;
 
 import com.atlassian.jira.rest.client.api.OptionalIterable;
-import com.atlassian.jira.rest.client.api.domain.*;
-import org.parboiled.common.StringUtils;
+import com.atlassian.jira.rest.client.api.domain.BasicComponent;
+import com.atlassian.jira.rest.client.api.domain.BasicProject;
+import com.atlassian.jira.rest.client.api.domain.BasicUser;
+import com.atlassian.jira.rest.client.api.domain.IssueType;
+import com.atlassian.jira.rest.client.api.domain.Project;
+import com.atlassian.jira.rest.client.api.domain.Version;
+import org.apache.commons.lang3.StringUtils;
 
 import java.net.URI;
 import java.util.Collections;
