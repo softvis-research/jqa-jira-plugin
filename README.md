@@ -49,10 +49,116 @@ You can then start a local Neo4j server to start querying the database at [http:
 jqassistant-commandline-neo4jv3-1.6.0/bin/jqassistant.sh server
 ```
 
+## Custom Certificate
+
+If you use a self-signed certificate register it with the [Keytool](http://tutorials.jenkov.com/java-cryptography/keytool.html):
+
+```bash
+keytool -import -alias JIRA -file jira.crt -keystore $JAVA_HOME/jre/lib/security/cacerts
+```
 
 ## Model
 
-![Neo4J model for the jQAssistant Jira plugin](./model.jpg)
+![Neo4j model for the jQAssistant Jira plugin](./drawio/model.jpg)
+
+## Use Cases
+
+### Overview
+
+Count bugs per release:
+
+```java
+MATCH 
+    (t:IssueType {name:'Bug'})<-[:IS_OF_TYPE]-(i:Issue)-[:AFFECTS]->(v:Version) 
+RETURN 
+    v.name as Version, count(i) as `Bug Total`
+ORDER BY
+    `Bug Total` DESC
+```
+
+Count bugs by priority:
+
+```java
+MATCH 
+    (t:IssueType {name:'Bug'})<-[:IS_OF_TYPE]-(i:Issue)-[:IS_OF_PRIORITY]->(p:Priority) 
+RETURN 
+    p.name as Priority, count(i) as `Issue Total`
+ORDER BY
+    `Issue Total` DESC
+```
+
+Count issues by status:
+
+```java
+MATCH 
+    (i:Issue)-[:HAS_STATUS]->(s:Status) 
+RETURN 
+    s.name as Status, count(i) as `Issue Total`
+ORDER BY
+    `Issue Total` DESC
+```
+
+### User Overview
+
+Count reported issues per user:
+
+
+```java
+MATCH 
+    (i:Issue)-[:REPORTED_BY]->(u:User) 
+RETURN 
+    u.name as User, count(i) as `Issue Total`
+ORDER BY
+    `Issue Total` DESC
+```
+
+Count assigned issues per user:
+
+```java
+MATCH 
+    (i:Issue)-[:ASSIGNED_TO]->(u:User) 
+RETURN 
+    u.name as User, count(i) as `Issue Total`
+ORDER BY
+    `Issue Total` DESC
+```
+
+### Issue Relations
+
+Show issues with few links to other issues. Those are probably ones which can always be implemented:
+
+```java
+MATCH 
+    (i:Issue)
+RETURN 
+    i.key as Issue, SIZE((i)-[:HAS_LINK]->()) as `Link Total`
+ORDER BY
+    `Link Total` ASC
+```
+
+Show issues which are referenced by a lot of other issues. Those issues should be solved as soon as possible.
+
+```java
+MATCH 
+    (i:Issue)
+RETURN 
+    i.key as Issue, SIZE((i)<-[:POINTS_AT]-()) as `Reference Total`
+ORDER BY
+    `Reference Total` DESC
+```
+
+### Issue Quality
+
+Show issues with a lot of comments. Probably the first description was not clear enough:
+
+```java
+MATCH 
+    (i:Issue)
+RETURN 
+    i.key as Issue, SIZE((i)-[:HAS_COMMENT]->()) as `Comment Total`
+ORDER BY
+    `Comment Total` DESC
+```
 
 ## Supported Jira Versions
 
@@ -72,17 +178,10 @@ If it does not work with your Jira instance please open an **Issue** and write y
 A real benchmark does not make sense as the performance of the plugin depends on the performance of the Jira instance. Nevertheless, we 
 want to provide some numbers which we received while testing the plugin against available Jira instances.
 
-### Instance 1
-
-The first Jira instance we scanned had the following entity counts:
-
-| Entity Name | Count |
-|-------------|-------|
-| Issue       | ~7400 |
-| User        | ~50   |
-| Issue Link  | ~1400 |
-
-The scan took a total of 11 minutes.
+| Instance | Issue Count | User Count | Issue Link Count | Time to Scan |
+|----------|-------------|------------|------------------|--------------|
+| #1       | ~7400       | ~50        | ~1400            | ~9 min       |
+| #2       | ~1550       | ~1400      | ~100             | ~5 min       |
 
 ## Rate Limits
 

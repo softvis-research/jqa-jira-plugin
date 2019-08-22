@@ -27,8 +27,6 @@ import static org.jqassistant.contrib.plugin.jira.utils.TimeConverter.convertTim
  */
 public class CacheEndpoint {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(CacheEndpoint.class);
-
     private final Store store;
     private DescriptorCache descriptorCache;
 
@@ -90,6 +88,23 @@ public class CacheEndpoint {
         return jiraIssue;
     }
 
+    public boolean isUserAlreadyCached(BasicUser basicUser) {
+
+        UserID userID = UserID.builder().name(basicUser.getName()).build();
+        return descriptorCache.get(userID) != null;
+    }
+
+    public JiraUser findUserOrThrowException(BasicUser basicUser) {
+
+        UserID userID = UserID.builder().name(basicUser.getName()).build();
+        JiraUser jiraUser = descriptorCache.get(userID);
+
+        if (jiraUser == null) {
+            throw new IllegalArgumentException("We can't find a JiraUser with ID: " + userID);
+        }
+
+        return jiraUser;
+    }
 
     public JiraUser findOrCreateUser(User user) {
 

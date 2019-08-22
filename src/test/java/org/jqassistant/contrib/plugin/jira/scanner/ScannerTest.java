@@ -4,8 +4,8 @@ import com.buschmais.jqassistant.core.scanner.api.DefaultScope;
 import com.buschmais.jqassistant.core.store.api.model.Descriptor;
 import com.buschmais.jqassistant.plugin.common.test.AbstractPluginIT;
 import org.hamcrest.CoreMatchers;
-import org.jqassistant.contrib.plugin.jira.jjrc.mock.MockedProject;
-import org.jqassistant.contrib.plugin.jira.jjrc.mock.MockedServerInfo;
+import org.jqassistant.contrib.plugin.jira.jjrc.MockedProject;
+import org.jqassistant.contrib.plugin.jira.jjrc.MockedServerInfo;
 import org.jqassistant.contrib.plugin.jira.model.JiraServer;
 import org.jqassistant.contrib.plugin.jira.utils.EnvironmentOverrider;
 import org.junit.BeforeClass;
@@ -50,7 +50,7 @@ public class ScannerTest extends AbstractPluginIT {
 
         TestResult testResult = query(
                 "MATCH\n" +
-                        "    (js:`Jira-Server`)-[:SPECIFIES_PROJECT]->(p:`Jira-Project`)\n" +
+                        "    (js:Server)-[:DEFINES_PROJECT]->(p:Project)\n" +
                         "RETURN\n" +
                         "    p.key, js.serverTitle");
 
