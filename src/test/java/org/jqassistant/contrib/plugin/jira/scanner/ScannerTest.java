@@ -3,23 +3,25 @@ package org.jqassistant.contrib.plugin.jira.scanner;
 import com.buschmais.jqassistant.core.scanner.api.DefaultScope;
 import com.buschmais.jqassistant.core.store.api.model.Descriptor;
 import com.buschmais.jqassistant.plugin.common.test.AbstractPluginIT;
-import org.hamcrest.CoreMatchers;
 import org.jqassistant.contrib.plugin.jira.jjrc.MockedProject;
 import org.jqassistant.contrib.plugin.jira.jjrc.MockedServerInfo;
 import org.jqassistant.contrib.plugin.jira.model.JiraServer;
 import org.jqassistant.contrib.plugin.jira.utils.EnvironmentOverrider;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.util.Objects;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.jqassistant.contrib.plugin.jira.utils.TimeConverter.convertTime;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
 
 public class ScannerTest extends AbstractPluginIT {
 
-    @BeforeClass
+    @BeforeAll
     public static void setTestEnvironmentVariables() throws Exception {
         EnvironmentOverrider.setTestEnvironmentVariables();
     }
@@ -33,8 +35,7 @@ public class ScannerTest extends AbstractPluginIT {
         File file = new File(Objects.requireNonNull(classLoader.getResource("scanner/jira-plugin-configuration.xml")).getFile());
 
         Descriptor descriptor = getScanner().scan(file, "/scanner/jira-plugin-configuration.xml", DefaultScope.NONE);
-
-        assertThat(descriptor, CoreMatchers.instanceOf(JiraServer.class));
+        assertThat(descriptor).isInstanceOf(JiraServer.class);
 
         JiraServer jiraServer = (JiraServer) descriptor;
         assertEquals(MockedServerInfo.BASE_URI.toString(), jiraServer.getBaseUri());

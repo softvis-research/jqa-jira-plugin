@@ -5,11 +5,14 @@ import com.atlassian.jira.rest.client.api.domain.BasicProject;
 import com.atlassian.jira.rest.client.internal.async.AsynchronousJiraRestClientFactory;
 import io.atlassian.util.concurrent.Promise;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.BeforeClass;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
+
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * This test can be used to test the rate limits of the Jira REST API.
@@ -27,14 +30,14 @@ public class RateLimitsTest {
 
     private static JiraRestClient jiraRestClient;
 
-    @BeforeClass
+    @BeforeAll
     public static void setUpJiraRestClient() {
-
+        assumeTrue(URL != null);
         jiraRestClient = new AsynchronousJiraRestClientFactory()
                 .createWithBasicHttpAuthentication(URI.create(URL), USERNAME, PASSWORD);
     }
 
-    @Ignore
+    @Disabled
     @Test
     public void when_oneRequestIsMadeAgainstJira_succeed() {
 
@@ -47,7 +50,7 @@ public class RateLimitsTest {
         }
     }
 
-    @Ignore
+    @Disabled
     @Test
     public void when_fivehundredRequestAreMadeAgainstJira_succeed() {
 
