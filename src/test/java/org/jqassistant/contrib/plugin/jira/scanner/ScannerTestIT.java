@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 
-public class ScannerTest extends AbstractPluginIT {
+public class ScannerTestIT extends AbstractPluginIT {
 
     @BeforeAll
     public static void setTestEnvironmentVariables() throws Exception {
