@@ -10,7 +10,7 @@
     </parent>
 
     <groupId>org.jqassistant.contrib.plugin</groupId>
-    <artifactId>jqa-jira-plugin</artifactId>
+    <artifactId>jqassistant-jira-plugin</artifactId>
     <version>1.7.0-SNAPSHOT</version>
 
     <name>jQAssistant Jira Plugin</name>
