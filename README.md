@@ -7,7 +7,7 @@ It enables jQAssistant to scan and to analyze data from **Jira**.
 
 Download the jQAssistant command line tool for your system: [jQAssistant - Get Started](https://jqassistant.org/get-started/).
 
-Next download the latest version from the release tab. Put the `jqa-jira-plugin-*.jar` into the plugins folder of the jQAssistant command
+Next download the latest version from the release tab. Put the `jqassistant-jira-plugin-*.jar` into the plugins folder of the jQAssistant command
  line tool.
  
 Finally, you need to configure the plugin via XML. The file must be named `jira-plugin-configuration.xml`:
@@ -49,9 +49,9 @@ You can then start a local Neo4j server to start querying the database at [http:
 jqassistant-commandline-neo4jv3-1.6.0/bin/jqassistant.sh server
 ```
 
-## Custom Certificate
+## Self-Signed Certificate
 
-If you use a self-signed certificate register it with the [Keytool](http://tutorials.jenkov.com/java-cryptography/keytool.html):
+If your JIRA instance uses a self-signed certificate register it with the [Keytool](http://tutorials.jenkov.com/java-cryptography/keytool.html):
 
 ```bash
 keytool -import -alias JIRA -file jira.crt -keystore $JAVA_HOME/jre/lib/security/cacerts
