@@ -27,7 +27,7 @@ public class JiraScannerPlugin extends AbstractScannerPlugin<FileResource, JiraS
 
     private static final Logger LOGGER = LoggerFactory.getLogger(JiraScannerPlugin.class);
 
-    private static final String JQASSISTANT_PLUGIN_JIRA_FILENAME = "jqassistant.plugin.jira.filename";
+    private static final String JQASSISTANT_PLUGIN_JIRA_FILENAME = "jira.configuration.file";
 
     private String jiraFileName = "jira-plugin-configuration.xml";
 
@@ -120,14 +120,9 @@ public class JiraScannerPlugin extends AbstractScannerPlugin<FileResource, JiraS
 
     private void buildCompleteDescriptorGraph(JiraServer jiraServer,
                                               JiraPluginConfiguration jiraPluginConfiguration,
-                                              CacheEndpoint cacheEndpoint) {
-
-        try {
+                                              CacheEndpoint cacheEndpoint) throws IOException {
             GraphBuilder graphBuilder = new GraphBuilder(jiraPluginConfiguration, cacheEndpoint);
             graphBuilder.startTraversal(jiraServer, jiraPluginConfiguration);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 }
 

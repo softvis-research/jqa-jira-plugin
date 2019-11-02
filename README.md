@@ -40,13 +40,13 @@ you to use your email as login name as well. This is not possible when querying 
 Now scan your configuration and wait for the plugin to finish:
 
 ```bash
-jqassistant-commandline-neo4jv3-1.6.0/bin/jqassistant.sh scan -f jira-plugin-configuration.xml
+jqassistant.sh scan -f jira-plugin-configuration.xml
 ```
 
 You can then start a local Neo4j server to start querying the database at [http://localhost:7474](http://localhost:7474):
 
 ```bash
-jqassistant-commandline-neo4jv3-1.6.0/bin/jqassistant.sh server
+bin/jqassistant.sh server
 ```
 
 ## Self-Signed Certificate

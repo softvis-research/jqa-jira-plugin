@@ -10,15 +10,13 @@ import org.jqassistant.contrib.plugin.jira.jjrc.JiraRestClientWrapper;
 import org.jqassistant.contrib.plugin.jira.model.JiraServer;
 import org.jqassistant.contrib.plugin.jira.scanner.builder.*;
 
+import java.io.IOException;
+
 /**
  * The GraphBuilder gets build only once per execution of the Jira plugin
  * {@link JiraScannerPlugin#scan(FileResource, String, Scope, Scanner)} method.
  */
 public class GraphBuilder {
-
-    // FIXME: We should find a better solution to switch between the mocked and the default implementation.
-    // After fixing this we can also move the mock classes to the test package.
-    public static String TEST_ENV = "JQASSISTANT_JIRA_PLUGIN_TEST";
 
     private final ServerInfoBuilder serverInfoBuilder;
     private final PriorityBuilder priorityBuilder;
@@ -27,7 +25,7 @@ public class GraphBuilder {
     private final SubtaskRelationBuilder subtaskRelationBuilder;
     private final ProjectBuilder projectBuilder;
 
-    GraphBuilder(JiraPluginConfiguration jiraPluginConfiguration, CacheEndpoint cacheEndpoint) throws IllegalAccessException, InstantiationException, ClassNotFoundException {
+    GraphBuilder(JiraPluginConfiguration jiraPluginConfiguration, CacheEndpoint cacheEndpoint) throws IOException {
 
         JiraRestClientWrapper jiraRestClientWrapper = this.initializeJiraRestClientWrapper(jiraPluginConfiguration);
 
@@ -45,12 +43,17 @@ public class GraphBuilder {
         this.projectBuilder = new ProjectBuilder(cacheEndpoint, jiraRestClientWrapper, componentBuilder, issueBuilder, userBuilder);
     }
 
-    private JiraRestClientWrapper initializeJiraRestClientWrapper(JiraPluginConfiguration jiraPluginConfiguration) throws ClassNotFoundException, IllegalAccessException, InstantiationException {
-        if (System.getenv(TEST_ENV) != null) {
-            return (JiraRestClientWrapper) GraphBuilder.class
-                    .getClassLoader()
-                    .loadClass("org.jqassistant.contrib.plugin.jira.jjrc.MockedJiraRestClientWrapper")
-                    .newInstance();
+    private JiraRestClientWrapper initializeJiraRestClientWrapper(JiraPluginConfiguration jiraPluginConfiguration) throws IOException {
+        String restClientClass = System.getProperty(JiraRestClientWrapper.class.getName());
+        if (restClientClass != null) {
+            try {
+                return (JiraRestClientWrapper)
+                        Thread.currentThread().getContextClassLoader()
+                        .loadClass(restClientClass)
+                        .newInstance();
+            } catch (ReflectiveOperationException e) {
+                throw new IOException("Cannot load class " + restClientClass);
+            }
         } else {
             return new DefaultJiraRestClientWrapper(jiraPluginConfiguration);
         }
