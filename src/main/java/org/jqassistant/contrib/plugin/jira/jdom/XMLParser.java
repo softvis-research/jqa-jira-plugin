@@ -4,11 +4,15 @@ import org.jdom2.Document;
 import org.jdom2.Element;
 import org.jdom2.JDOMException;
 import org.jdom2.input.SAXBuilder;
+import org.jqassistant.contrib.plugin.jira.configuration.Credentials;
+import org.jqassistant.contrib.plugin.jira.configuration.JiraPluginConfiguration;
+import org.jqassistant.contrib.plugin.jira.configuration.Project;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The {@link XMLParser} class contains two functions which parse the configuration file for the Jira plugin.
@@ -37,16 +41,16 @@ public class XMLParser {
      * @throws JDOMException If XML parsing failed.
      * @throws IOException   If reading the config file failed.
      */
-    public XMLJiraPluginConfiguration parseConfiguration(InputStream inputStream) throws JDOMException, NullPointerException, IOException {
+    public JiraPluginConfiguration parseConfiguration(InputStream inputStream) throws JDOMException, NullPointerException, IOException {
 
         SAXBuilder builder = new SAXBuilder();
         Document document = builder.build(inputStream);
 
         String jiraUrl = this.parseJiraUrl(document);
-        XMLCredentials xmlCredentials = this.parseCredentials(document);
-        List<XMLJiraProject> xmlJiraProjectList = this.parseJiraProjects(document);
+        Optional<Credentials> xmlCredentials = this.parseCredentials(document);
+        List<Project> projectList = this.parseJiraProjects(document);
 
-        return new XMLJiraPluginConfiguration(jiraUrl, xmlCredentials, xmlJiraProjectList);
+        return new JiraPluginConfiguration(jiraUrl, xmlCredentials, projectList);
     }
 
 
@@ -55,27 +59,31 @@ public class XMLParser {
         return document.getRootElement().getChildText(URL_ELEMENT_NAME);
     }
 
-    private XMLCredentials parseCredentials(Document document) {
+    private Optional<Credentials> parseCredentials(Document document) {
 
         Element credentialsElement = document.getRootElement().getChild(CREDENTIALS_ELEMENT_NAME);
+
+        if (credentialsElement == null) {
+            return Optional.empty();
+        }
 
         String username = credentialsElement.getChildText(USERNAME_ELEMENT_NAME);
         String password = credentialsElement.getChildText(PASSWORD_ELEMENT_NAME);
 
-        return new XMLCredentials(username, password);
+        return Optional.of(new Credentials(username, password));
     }
 
-    private List<XMLJiraProject> parseJiraProjects(Document document) {
+    private List<Project> parseJiraProjects(Document document) {
 
-        List<XMLJiraProject> xmlJiraProjectList = new ArrayList<>();
+        List<Project> projectList = new ArrayList<>();
 
         for (Element jiraProject : document.getRootElement().getChild(PROJECTS_ELEMENT_NAME).getChildren()) {
 
             String key = jiraProject.getChildText(PROJECT_KEY_ELEMENT_NAME);
 
-            xmlJiraProjectList.add(new XMLJiraProject(key));
+            projectList.add(new Project(key));
         }
 
-        return xmlJiraProjectList;
+        return projectList;
     }
 }

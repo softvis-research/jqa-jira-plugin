@@ -4,7 +4,7 @@ import com.buschmais.jqassistant.core.scanner.api.Scanner;
 import com.buschmais.jqassistant.core.scanner.api.Scope;
 import com.buschmais.jqassistant.plugin.common.api.scanner.filesystem.FileResource;
 import org.jqassistant.contrib.plugin.jira.cache.CacheEndpoint;
-import org.jqassistant.contrib.plugin.jira.jdom.XMLJiraPluginConfiguration;
+import org.jqassistant.contrib.plugin.jira.configuration.JiraPluginConfiguration;
 import org.jqassistant.contrib.plugin.jira.jjrc.DefaultJiraRestClientWrapper;
 import org.jqassistant.contrib.plugin.jira.jjrc.JiraRestClientWrapper;
 import org.jqassistant.contrib.plugin.jira.model.JiraServer;
@@ -27,9 +27,9 @@ public class GraphBuilder {
     private final SubtaskRelationBuilder subtaskRelationBuilder;
     private final ProjectBuilder projectBuilder;
 
-    GraphBuilder(XMLJiraPluginConfiguration xmlJiraPluginConfiguration, CacheEndpoint cacheEndpoint) throws IllegalAccessException, InstantiationException, ClassNotFoundException {
+    GraphBuilder(JiraPluginConfiguration jiraPluginConfiguration, CacheEndpoint cacheEndpoint) throws IllegalAccessException, InstantiationException, ClassNotFoundException {
 
-        JiraRestClientWrapper jiraRestClientWrapper = this.initializeJiraRestClientWrapper(xmlJiraPluginConfiguration);
+        JiraRestClientWrapper jiraRestClientWrapper = this.initializeJiraRestClientWrapper(jiraPluginConfiguration);
 
         this.serverInfoBuilder = new ServerInfoBuilder(jiraRestClientWrapper);
         this.priorityBuilder = new PriorityBuilder(cacheEndpoint, jiraRestClientWrapper);
@@ -45,30 +45,25 @@ public class GraphBuilder {
         this.projectBuilder = new ProjectBuilder(cacheEndpoint, jiraRestClientWrapper, componentBuilder, issueBuilder, userBuilder);
     }
 
-    private JiraRestClientWrapper initializeJiraRestClientWrapper(XMLJiraPluginConfiguration xmlJiraPluginConfiguration) throws ClassNotFoundException, IllegalAccessException, InstantiationException {
-
-        String url = xmlJiraPluginConfiguration.getUrl();
-        String username = xmlJiraPluginConfiguration.getCredentials().getUser();
-        String password = xmlJiraPluginConfiguration.getCredentials().getPassword();
-
+    private JiraRestClientWrapper initializeJiraRestClientWrapper(JiraPluginConfiguration jiraPluginConfiguration) throws ClassNotFoundException, IllegalAccessException, InstantiationException {
         if (System.getenv(TEST_ENV) != null) {
             return (JiraRestClientWrapper) GraphBuilder.class
                     .getClassLoader()
                     .loadClass("org.jqassistant.contrib.plugin.jira.jjrc.MockedJiraRestClientWrapper")
                     .newInstance();
         } else {
-            return new DefaultJiraRestClientWrapper(url, username, password);
+            return new DefaultJiraRestClientWrapper(jiraPluginConfiguration);
         }
     }
 
-    void startTraversal(final JiraServer jiraServer, final XMLJiraPluginConfiguration xmlJiraPluginConfiguration) {
+    void startTraversal(final JiraServer jiraServer, final JiraPluginConfiguration jiraPluginConfiguration) {
 
         this.serverInfoBuilder.handleServerInfo(jiraServer);
 
         this.priorityBuilder.handlePriorities(jiraServer);
         this.statusBuilder.handleStatuses(jiraServer);
 
-        this.projectBuilder.handleProjects(jiraServer, xmlJiraPluginConfiguration);
+        this.projectBuilder.handleProjects(jiraServer, jiraPluginConfiguration);
 
         this.issueLinkBuilder.handleIssueLinks();
         this.subtaskRelationBuilder.handleSubtaskRelations();

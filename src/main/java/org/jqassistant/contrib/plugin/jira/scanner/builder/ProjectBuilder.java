@@ -2,8 +2,8 @@ package org.jqassistant.contrib.plugin.jira.scanner.builder;
 
 import com.atlassian.jira.rest.client.api.domain.*;
 import org.jqassistant.contrib.plugin.jira.cache.CacheEndpoint;
-import org.jqassistant.contrib.plugin.jira.jdom.XMLJiraPluginConfiguration;
-import org.jqassistant.contrib.plugin.jira.jdom.XMLJiraProject;
+import org.jqassistant.contrib.plugin.jira.configuration.JiraPluginConfiguration;
+import org.jqassistant.contrib.plugin.jira.configuration.Project;
 import org.jqassistant.contrib.plugin.jira.jjrc.JiraRestClientWrapper;
 import org.jqassistant.contrib.plugin.jira.model.*;
 
@@ -24,12 +24,12 @@ public class ProjectBuilder {
     }
 
 
-    public void handleProjects(JiraServer jiraServer, XMLJiraPluginConfiguration xmlJiraPluginConfiguration) {
+    public void handleProjects(JiraServer jiraServer, JiraPluginConfiguration jiraPluginConfiguration) {
 
-        for (XMLJiraProject xmlJiraProject : xmlJiraPluginConfiguration.getProjects()) {
+        for (Project xmlProject : jiraPluginConfiguration.getProjects()) {
 
-            Project project = jiraRestClientWrapper.retrieveProject(xmlJiraProject.getKey());
-            JiraProject jiraProject = cacheEndpoint.findOrCreateProject(project);
+            com.atlassian.jira.rest.client.api.domain.Project project = jiraRestClientWrapper.retrieveProject(xmlProject.getKey());
+            org.jqassistant.contrib.plugin.jira.model.JiraProject jiraProject = cacheEndpoint.findOrCreateProject(project);
 
             jiraServer.getProjects()
                     .add(jiraProject);
@@ -55,10 +55,10 @@ public class ProjectBuilder {
     }
 
     /**
-     * The {@link BasicUser} which is part of the {@link Project} is not enough as it misses some fields like
+     * The {@link BasicUser} which is part of the {@link com.atlassian.jira.rest.client.api.domain.Project} is not enough as it misses some fields like
      * "emailAddress" or "active". Therefore, we have to load the complete {@link User} separately.
      */
-    private void resolveLeaderForProject(JiraProject jiraProject, BasicUser basicUser) {
+    private void resolveLeaderForProject(org.jqassistant.contrib.plugin.jira.model.JiraProject jiraProject, BasicUser basicUser) {
 
         JiraUser jiraUser = this.userBuilder.findUserInCacheOrLoadItFromJira(basicUser);
         jiraProject.setLead(jiraUser);

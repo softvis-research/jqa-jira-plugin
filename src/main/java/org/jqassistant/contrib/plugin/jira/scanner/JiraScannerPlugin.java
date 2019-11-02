@@ -8,7 +8,7 @@ import com.buschmais.jqassistant.plugin.common.api.scanner.AbstractScannerPlugin
 import com.buschmais.jqassistant.plugin.common.api.scanner.filesystem.FileResource;
 import org.jdom2.JDOMException;
 import org.jqassistant.contrib.plugin.jira.cache.CacheEndpoint;
-import org.jqassistant.contrib.plugin.jira.jdom.XMLJiraPluginConfiguration;
+import org.jqassistant.contrib.plugin.jira.configuration.JiraPluginConfiguration;
 import org.jqassistant.contrib.plugin.jira.jdom.XMLParser;
 import org.jqassistant.contrib.plugin.jira.model.JiraServer;
 import org.slf4j.Logger;
@@ -83,21 +83,21 @@ public class JiraScannerPlugin extends AbstractScannerPlugin<FileResource, JiraS
 
         LOGGER.debug("Jira plugin scans file '{}'.", path);
 
-        XMLJiraPluginConfiguration xmlJiraPluginConfiguration = this.readConfigurationFile(item);
+        JiraPluginConfiguration jiraPluginConfiguration = this.readConfigurationFile(item);
 
-        if (xmlJiraPluginConfiguration == null) {
+        if (jiraPluginConfiguration == null) {
             return null;
         }
 
         final JiraServer jiraServer = this.createRootDescriptor(scanner);
 
         CacheEndpoint cacheEndpoint = new CacheEndpoint(getScannerContext().getStore());
-        this.buildCompleteDescriptorGraph(jiraServer, xmlJiraPluginConfiguration, cacheEndpoint);
+        this.buildCompleteDescriptorGraph(jiraServer, jiraPluginConfiguration, cacheEndpoint);
 
         return jiraServer;
     }
 
-    private XMLJiraPluginConfiguration readConfigurationFile(FileResource fileResource) throws IOException {
+    private JiraPluginConfiguration readConfigurationFile(FileResource fileResource) throws IOException {
 
         XMLParser xmlParser = new XMLParser();
 
@@ -119,12 +119,12 @@ public class JiraScannerPlugin extends AbstractScannerPlugin<FileResource, JiraS
     }
 
     private void buildCompleteDescriptorGraph(JiraServer jiraServer,
-                                              XMLJiraPluginConfiguration xmlJiraPluginConfiguration,
+                                              JiraPluginConfiguration jiraPluginConfiguration,
                                               CacheEndpoint cacheEndpoint) {
 
         try {
-            GraphBuilder graphBuilder = new GraphBuilder(xmlJiraPluginConfiguration, cacheEndpoint);
-            graphBuilder.startTraversal(jiraServer, xmlJiraPluginConfiguration);
+            GraphBuilder graphBuilder = new GraphBuilder(jiraPluginConfiguration, cacheEndpoint);
+            graphBuilder.startTraversal(jiraServer, jiraPluginConfiguration);
         } catch (Exception e) {
             e.printStackTrace();
         }

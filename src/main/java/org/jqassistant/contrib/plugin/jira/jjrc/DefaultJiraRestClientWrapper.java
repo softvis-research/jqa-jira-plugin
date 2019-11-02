@@ -2,7 +2,10 @@ package org.jqassistant.contrib.plugin.jira.jjrc;
 
 import com.atlassian.jira.rest.client.api.JiraRestClient;
 import com.atlassian.jira.rest.client.api.domain.*;
+import com.atlassian.jira.rest.client.auth.AnonymousAuthenticationHandler;
 import com.atlassian.jira.rest.client.internal.async.AsynchronousJiraRestClientFactory;
+import org.jqassistant.contrib.plugin.jira.configuration.Credentials;
+import org.jqassistant.contrib.plugin.jira.configuration.JiraPluginConfiguration;
 
 import java.net.URI;
 import java.util.Collections;
@@ -21,10 +24,15 @@ public class DefaultJiraRestClientWrapper implements JiraRestClientWrapper {
 
     private final JiraRestClient jiraRestClient;
 
-    public DefaultJiraRestClientWrapper(String url, String username, String password) {
-
-        jiraRestClient = new AsynchronousJiraRestClientFactory()
-                .createWithBasicHttpAuthentication(URI.create(url), username, password);
+    public DefaultJiraRestClientWrapper(JiraPluginConfiguration pluginConfiguration) {
+        AsynchronousJiraRestClientFactory clientFactory = new AsynchronousJiraRestClientFactory();
+        URI uri = URI.create(pluginConfiguration.getUrl());
+        if (pluginConfiguration.getCredentials().isPresent()) {
+            Credentials x = pluginConfiguration.getCredentials().get();
+            jiraRestClient = clientFactory.createWithBasicHttpAuthentication(uri, x.getUser(), x.getPassword());
+        } else {
+            jiraRestClient = clientFactory.create(uri, new AnonymousAuthenticationHandler());
+        }
     }
 
     @Override
